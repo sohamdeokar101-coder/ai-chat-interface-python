@@ -1,4 +1,5 @@
 import json
+
 import requests
 import streamlit as st
 
@@ -6,7 +7,7 @@ st.set_page_config(
     page_title="Modern AI Chat Interface",
     page_icon="💬",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
 # Initialize Session State Variables
@@ -19,18 +20,18 @@ if "session_history" not in st.session_state:
 # --- SIDEBAR: HISTORY MANAGEMENT & PARAMETERS ---
 with st.sidebar:
     st.title("💬 Conversation Controls")
-    
+
     # Model parameters
     st.subheader("Model Parameters")
     temperature = st.slider("Temperature", min_value=0.0, max_value=1.0, value=0.7, step=0.05)
     system_prompt = st.text_area(
         "System Prompt",
         value="You are an expert AI software engineering assistant. Provide concise answers with clean code blocks.",
-        height=100
+        height=100,
     )
-    
+
     st.divider()
-    
+
     # Action Controls
     if st.button("➕ New Conversation", use_container_width=True):
         if st.session_state.messages:
@@ -71,7 +72,7 @@ if user_input := st.chat_input("Ask a question or request code..."):
         payload = {
             "messages": st.session_state.messages,
             "system_prompt": system_prompt,
-            "temperature": temperature
+            "temperature": temperature,
         }
 
         try:
@@ -80,7 +81,7 @@ if user_input := st.chat_input("Ask a question or request code..."):
             with requests.post(api_url, json=payload, stream=True) as response:
                 for line in response.iter_lines():
                     if line:
-                        decoded_line = line.decode('utf-8')
+                        decoded_line = line.decode("utf-8")
                         if decoded_line.startswith("data: "):
                             data_json = json.loads(decoded_line[6:])
                             if "content" in data_json:
